@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>WA Bot — Панель управления</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/socket.io/socket.io.js"></script>
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>WhatsApp Bot</h1>
+    <div class="controls">
+      <button id="themeToggle" class="btn">🌓 Тема</button>
+      <span id="stateBadge" class="badge">INIT</span>
+    </div>
+  </header>
+
+  <div id="notices" class="notices"></div>
+
+  <main class="container">
+    <section class="card">
+      <h2>Авторизация</h2>
+      <div id="qrBox" class="qrBox hidden">
+        <img id="qrImg" alt="QR для WhatsApp" />
+        <p>Отсканируйте этот QR-код в WhatsApp: Настройки → Связанные устройства → Привязать устройство</p>
+      </div>
+      <div id="authInfo" class="muted">Ожидание статуса...</div>
+    </section>
+
+    <section class="grid">
+      <div class="card">
+        <h3>Сообщение в группу по расписанию</h3>
+
+        <div class="row">
+          <span>Статус группы:</span>
+          <div class="flex">
+            <span id="groupStatus" class="badge badge-sm">не проверено</span>
+            <button id="groupCheck" class="btn ghost">Проверить</button>
+          </div>
+        </div>
+
+        <form id="groupForm">
+          <label class="row">
+            <span>Поиск группы:</span>
+            <select id="groupBy">
+              <option value="name">по имени</option>
+              <option value="id">@g.us</option>
+            </select>
+          </label>
+          <label class="row">
+            <span>Имя группы или ID:</span>
+            <input id="groupValue" placeholder="Например: Обед или 123456789@g.us" required />
+          </label>
+
+          <div class="row">
+            <span>Время отправки:</span>
+            <input id="groupTime" type="time" step="60" required />
+          </div>
+
+          <div class="row">
+            <span>Дни недели:</span>
+            <div class="days">
+              <label><input type="checkbox" name="groupDays" value="1"> Пн</label>
+              <label><input type="checkbox" name="groupDays" value="2"> Вт</label>
+              <label><input type="checkbox" name="groupDays" value="3"> Ср</label>
+              <label><input type="checkbox" name="groupDays" value="4"> Чт</label>
+              <label><input type="checkbox" name="groupDays" value="5"> Пт</label>
+              <label><input type="checkbox" name="groupDays" value="6"> Сб</label>
+              <label><input type="checkbox" name="groupDays" value="7"> Вс</label>
+            </div>
+          </div>
+
+          <label class="row align-start">
+            <span>Текст сообщения:</span>
+            <textarea id="groupText" rows="4" placeholder="Поддерживаются абзацы (Enter)"></textarea>
+          </label>
+
+          <div class="row">
+            <button class="btn" type="submit">Сохранить</button>
+            <button class="btn ghost" type="button" id="testGroupSend">Тест отправки</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Самодиагностика (Healthcheck)</h3>
+        <form id="hcForm">
+          <label class="row">
+            <span>Номер (E.164):</span>
+            <input id="hcTo" placeholder="77001234567" required />
+          </label>
+
+          <label class="row">
+            <span>Режим:</span>
+            <select id="hcMode">
+              <option value="interval-min">Интервал — каждые N минут</option>
+              <option value="interval-hr">Интервал — каждые N часов</option>
+              <option value="daily">По времени (дни + время)</option>
+              <option value="custom">Произвольная CRON-строка</option>
+            </select>
+          </label>
+
+          <div class="row hcRow hcRow-interval-min">
+            <span>Каждые N минут:</span>
+            <div class="flex">
+              <input id="hcEveryMinutes" type="number" min="1" max="59" value="10" style="width:110px" />
+              <span class="muted">минут</span>
+            </div>
+          </div>
+
+          <div class="row hcRow hcRow-interval-hr hidden">
+            <span>Каждые N часов:</span>
+            <div class="flex">
+              <input id="hcEveryHours" type="number" min="1" max="24" value="1" style="width:110px" />
+              <span class="muted">часов</span>
+            </div>
+          </div>
+
+          <div class="row hcRow hcRow-offset">
+            <span>Сдвиг (сек/мин):</span>
+            <div class="flex">
+              <input id="hcOffsetSec" type="number" min="0" max="59" value="17" style="width:110px" />
+              <span class="muted">сек</span>
+              <input id="hcOffsetMin" type="number" min="0" max="59" value="0" style="width:110px" />
+              <span class="muted">мин</span>
+            </div>
+          </div>
+
+          <div class="row hcRow hcRow-daily hidden" id="hcTimeRow">
+            <span>Время отправки:</span>
+            <input id="hcTime" type="time" step="1" />
+          </div>
+
+          <div class="row hcRow hcRow-days" id="hcDaysRow">
+            <span>Дни недели:</span>
+            <div class="days">
+              <label><input type="checkbox" name="hcDays" value="1"> Пн</label>
+              <label><input type="checkbox" name="hcDays" value="2"> Вт</label>
+              <label><input type="checkbox" name="hcDays" value="3"> Ср</label>
+              <label><input type="checkbox" name="hcDays" value="4"> Чт</label>
+              <label><input type="checkbox" name="hcDays" value="5"> Пт</label>
+              <label><input type="checkbox" name="hcDays" value="6"> Сб</label>
+              <label><input type="checkbox" name="hcDays" value="7"> Вс</label>
+            </div>
+          </div>
+
+          <div class="row hcRow hcRow-custom hidden">
+            <span>CRON (сек мин час дд мм дн):</span>
+            <input id="hcCronRaw" placeholder="например: 7 5 */2 * * 1,2,3,4,5" />
+          </div>
+
+          <label class="row align-start">
+            <span>Текст сообщения:</span>
+            <textarea id="hcText" rows="3" placeholder="✅ Бот в сети"></textarea>
+          </label>
+
+          <div class="row">
+            <button class="btn" type="submit">Сохранить</button>
+            <button class="btn ghost" type="button" id="testHCSend">Отправить тест</button>
+          </div>
+
+          <div class="row">
+            <span>Текущая CRON-строка:</span>
+            <code id="hcCronPreview" class="muted"></code>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Состояние</h3>
+      <pre id="statusPre" class="codeblock">{}</pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© WA Bot</span>
+  </footer>
+</body>
+</html>

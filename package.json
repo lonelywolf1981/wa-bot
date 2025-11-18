@@ -1,0 +1,27 @@
+{
+  "name": "wa-bot",
+  "version": "1.0.0",
+  "description": "WhatsApp bot with web UI, scheduling, logs (Windows-friendly)",
+  "main": "src/server.js",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node ./src/server.js",
+    "dev": "node --watch ./src/server.js",
+    "pm2": "pm2 start ecosystem.config.cjs && pm2 save",
+    "lint": "echo \"(optional) add eslint if desired\""
+  },
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "node-cron": "^3.0.3",
+    "puppeteer": "^24.25.0",
+    "qrcode": "^1.5.3",
+    "socket.io": "^4.7.5",
+    "whatsapp-web.js": "^1.26.0",
+    "winston": "^3.13.0"
+  }
+}

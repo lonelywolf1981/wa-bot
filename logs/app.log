@@ -1,0 +1,8 @@
+2025-11-18 11:04:07 [INFO] [WA] Using browser: C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe
+2025-11-18 11:04:12 [INFO] [WA] QR received, sending to UI
+2025-11-18 11:04:12 [INFO] [WA] Waiting for READY (timeout 90000ms)...
+2025-11-18 11:12:41 [INFO] [WA] Using Puppeteer bundled Chromium (PUPPETEER_EXECUTABLE_PATH not set)
+2025-11-18 11:12:47 [INFO] [WA] QR received, sending to UI
+2025-11-18 11:12:47 [INFO] [WA] Waiting for READY (timeout 90000ms)...
+2025-11-18 11:13:47 [INFO] [WA] QR received, sending to UI
+2025-11-18 11:14:07 [INFO] [WA] QR received, sending to UI
